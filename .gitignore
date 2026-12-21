@@ -9,3 +9,4 @@ data/
 *.parquet
 *.duckdb
 *.zip
+*.part
