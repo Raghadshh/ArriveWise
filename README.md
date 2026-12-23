@@ -91,3 +91,13 @@ Morning departures beat evening departures by 21.5 percentage points in 2025. I 
 I compared the absolute observed gap with absolute bootstrap deviations from that gap under a zero-gap null, adding one to the extreme count and denominator (two-sided p < 0.001). I chose this comparison after exploring the data, so the test is exploratory.
 
 I also compared AA, F9 and UA using the same distribution of month and departure window. I kept 35 groups with at least five flights per carrier and weighted each by its combined flight count. Across those 5,646 flights the standardized rates were 70.9% for AA, 80.6% for F9 and 80.0% for UA. These descriptive estimates cannot isolate the effect of the airline.
+
+## National flight features
+
+I run `python features.py` to process the 12 national BTS archives for 2025. Four workers stream monthly CSVs from the ZIPs so the full year never has to fit in memory. Each completed month replaces its previous output in `data/features/`. I keep these files out of Git.
+
+I use nine inputs available from the schedule or route. They include origin, destination, reporting airline, month, weekday (Monday is 0), weekend flag, scheduled departure and arrival minutes after local midnight, and distance in miles. I treat 2400 as midnight. The flight date is for auditing. The binary target `met_30` records whether the flight met the 30-minute deadline. I exclude unknown outcomes and use actual delays, cancellations and diversions only to calculate that target.
+
+I split flights by departure date before fitting any model. January through August form the training set, September and October support model selection, and November and December are reserved for evaluation. Earlier exploratory work included the DFW to DEN route for the full year, so a later year would provide a stronger independent check. The BTS schedule fields are historical records and may differ from schedules shown at booking.
+
+The 2025 build retained 7,001,618 of 7,001,619 records. One September flight had an unknown outcome. I checked the national extract against the earlier DFW to DEN analysis and reproduced all 6,028 flights and 4,578 hits.
