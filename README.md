@@ -51,3 +51,33 @@ I found 477 DFW to DEN flight records, all with known outcomes. Each row below u
 | 120 min | 431 | 46 | 90.4% |
 
 The first 15 minutes covered 70 additional flights. Extending the buffer from 90 to 120 minutes covered eight more. Two hours was the only buffer I tested that reached 90% in January. I still need to check whether that holds across other months.
+
+## Comparing departure times and airlines
+
+I use a fixed 30-minute buffer to compare months, scheduled departure times in Dallas, and reporting airlines. Run one month first or omit the month for a full calendar year.
+
+```sh
+python analysis.py --year 2025 --month 1
+python analysis.py --year 2025
+```
+
+The full run downloads one national ZIP per uncached month. It writes the annual report only after all 12 months finish. If a download fails, running the same command again reuses completed downloads. Open the HTML file in `reports/` for the charts or the matching CSV for the counts. Both stay local.
+
+I pool flight counts across months before calculating percentages so that each flight carries equal weight. Cancellation rates use flights with a known cancellation status.
+
+In January 2025, 31 of 477 flights were cancelled (6.5%). Afternoon departures met the 30-minute deadline on 147 of 173 flights (85.0%), compared with 82 of 110 evening flights (74.5%). All six overnight flights met the deadline, but that sample is too small to support a booking recommendation.
+
+### Full-year results for 2025
+
+Of 6,028 DFW to DEN flights, 4,578 (75.9%) reached the gate by the 30-minute deadline. The 1,450 misses included 138 cancellations. All flights had known outcomes.
+
+| Scheduled departure in Dallas | Flights | Met deadline | Hit rate |
+| --- | ---: | ---: | ---: |
+| Midnight to 6 am | 248 | 233 | 94.0% |
+| 6 am to noon | 2,050 | 1,741 | 84.9% |
+| Noon to 6 pm | 1,997 | 1,505 | 75.4% |
+| 6 pm to midnight | 1,733 | 1,099 | 63.4% |
+
+January's afternoon advantage over morning flights reversed over the full year. Morning flights also beat evening flights by 21.5 percentage points. Monthly rates ranged from 60.4% in July to 89.0% in February.
+
+Among reporting airlines with at least 1,000 flights, F9 recorded 81.6%, UA 81.1% and AA 70.5%. MQ and OO each reported only 20 flights or fewer. Before drawing conclusions about carriers, I want to compare flights scheduled in the same month and departure window.

@@ -42,8 +42,8 @@ def flag(value):
     return bool(number)
 
 
-def summarize(path):
-    counts = {minutes: Counter() for minutes in BUFFERS}
+def flights(path, extra=()):
+    """Stream only DFW to DEN records from a national monthly archive."""
     with ZipFile(path) as archive:
         files = [name for name in archive.namelist() if name.lower().endswith(".csv")]
         if len(files) != 1:
@@ -51,7 +51,7 @@ def summarize(path):
         with archive.open(files[0]) as raw:
             reader = csv.reader(TextIOWrapper(raw, encoding="utf-8-sig", newline=""))
             header = [name.strip().lower() for name in next(reader, [])]
-            indices = [header.index(name.lower()) for name in FIELDS]
+            indices = [header.index(name.lower()) for name in FIELDS + extra]
             for row in reader:
                 if not row:
                     continue
@@ -59,19 +59,29 @@ def summarize(path):
                     raise ValueError(f"Incomplete row at line {reader.line_num}")
                 if row[indices[0]] != "DFW" or row[indices[1]] != "DEN":
                     continue
-                cancelled, diverted, delay, reached, final = (row[i] for i in indices[2:])
-                cancelled, diverted = flag(cancelled), flag(diverted)
-                for buffer, tally in counts.items():
-                    if cancelled is None or (not cancelled and diverted is None):
-                        tally[None] += 1
-                        continue
-                    outcome = met_deadline(
-                        buffer, float(delay) if delay.strip() else None,
-                        cancelled=cancelled, diverted=diverted,
-                        reached_destination=flag(reached),
-                        diverted_arrival_delay=float(final) if final.strip() else None,
-                    )
-                    tally[outcome] += 1
+                yield {field: row[i] for field, i in zip(FIELDS + extra, indices)}
+
+
+def classify(row, buffer):
+    cancelled = flag(row["Cancelled"])
+    diverted = flag(row["Diverted"])
+    if cancelled is None or (not cancelled and diverted is None):
+        return None
+    delay = row["ArrDelay"].strip()
+    final = row["DivArrDelay"].strip()
+    return met_deadline(
+        buffer, float(delay) if delay else None,
+        cancelled=cancelled, diverted=diverted,
+        reached_destination=flag(row["DivReachedDest"]),
+        diverted_arrival_delay=float(final) if final else None,
+    )
+
+
+def summarize(path):
+    counts = {minutes: Counter() for minutes in BUFFERS}
+    for row in flights(path):
+        for buffer, tally in counts.items():
+            tally[classify(row, buffer)] += 1
     if not counts[0]:
         raise ValueError("No DFW to DEN flights found")
     return counts
