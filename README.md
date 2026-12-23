@@ -17,7 +17,7 @@ The first version defines and tests these outcomes using synthetic examples. The
 
 ## Running the tests
 
-The current code uses only the Python standard library. From the repository root, run
+Install NumPy with `python -m pip install -r requirements.txt` before running the full suite. From the repository root, run
 
 ```sh
 python -m unittest discover -s tests -v
@@ -101,3 +101,26 @@ I use nine inputs available from the schedule or route. They include origin, des
 I split flights by departure date before fitting any model. January through August form the training set, September and October support model selection, and November and December are reserved for evaluation. Earlier exploratory work included the DFW to DEN route for the full year, so a later year would provide a stronger independent check. The BTS schedule fields are historical records and may differ from schedules shown at booking.
 
 The 2025 build retained 7,001,618 of 7,001,619 records. One September flight had an unknown outcome. I checked the national extract against the earlier DFW to DEN analysis and reproduced all 6,028 flights and 4,578 hits.
+
+## Predicting the 30-minute deadline
+
+I trained two regularized logistic regression models on 4,680,482 January through August flights and selected the lower Brier score on 1,168,282 September and October flights. Both metrics reward better probability estimates and lower values are better.
+
+| Model | Validation Brier score | Log loss |
+| --- | ---: | ---: |
+| Training hit rate for every flight | 0.10695 | 0.37346 |
+| Additive logistic regression | 0.10391 | 0.35684 |
+| Logistic regression with interactions | 0.10353 | 0.35458 |
+
+I implemented the estimator in NumPy using five passes of damped block Newton updates with an L2 penalty of 20. The additive model uses origin, destination, carrier, weekday, scheduled local departure and arrival hours, and 250-mile distance bands. I omitted the redundant weekend indicator and month categories unseen during training. Categories absent from training contribute zero to the log odds.
+
+Adding route, carrier by departure hour, and origin by departure hour reduced the Brier score by 3.2% relative to the constant benchmark. The improvement over the additive model was small. The observed hit rate rose from 83.3% in training to 88.1% in validation, so I plan to check calibration before displaying predictions. November and December remain reserved for final evaluation.
+
+After building the features, run the following commands from the project root.
+
+```sh
+python -m pip install -r requirements.txt
+python models.py
+```
+
+The fitted coefficients stay in `data/model.json` and the validation metrics in `reports/model-comparison.json`. The modeling step and its tests require NumPy.
