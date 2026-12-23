@@ -81,3 +81,13 @@ Of 6,028 DFW to DEN flights, 4,578 (75.9%) reached the gate by the 30-minute dea
 January's afternoon advantage over morning flights reversed over the full year. Morning flights also beat evening flights by 21.5 percentage points. Monthly rates ranged from 60.4% in July to 89.0% in February.
 
 Among reporting airlines with at least 1,000 flights, F9 recorded 81.6%, UA 81.1% and AA 70.5%. MQ and OO each reported only 20 flights or fewer. Before drawing conclusions about carriers, I want to compare flights scheduled in the same month and departure window.
+
+## Uncertainty and schedule comparisons
+
+Run `python inference.py` to build `reports/inference-2025.html`. The first run caches the route records in `data/inference-2025.csv`. Remove that extract if the source archives change.
+
+Morning departures beat evening departures by 21.5 percentage points in 2025. I estimated a 95% percentile interval of 18.4 to 24.6 points by resampling whole dates within each month 5,000 times. This keeps same-day disruptions together but assumes independence across dates. The interval estimates variation under similar operating conditions. The recorded 2025 difference is already known.
+
+I compared the absolute observed gap with absolute bootstrap deviations from that gap under a zero-gap null, adding one to the extreme count and denominator (two-sided p < 0.001). I chose this comparison after exploring the data, so the test is exploratory.
+
+I also compared AA, F9 and UA using the same distribution of month and departure window. I kept 35 groups with at least five flights per carrier and weighted each by its combined flight count. Across those 5,646 flights the standardized rates were 70.9% for AA, 80.6% for F9 and 80.0% for UA. These descriptive estimates cannot isolate the effect of the airline.
