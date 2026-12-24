@@ -124,3 +124,20 @@ python models.py
 ```
 
 The fitted coefficients stay in `data/model.json` and the validation metrics in `reports/model-comparison.json`. The modeling step and its tests require NumPy.
+
+## Probability calibration
+
+I ran `python calibration.py` after training to fit a logistic adjustment to September scores and check it on 605,844 October flights. Both months contributed to earlier model selection, so this is a development check. I left the original coefficients unchanged.
+
+| October metric | Original | Calibrated |
+| --- | ---: | ---: |
+| Mean predicted probability | 83.27% | 89.09% |
+| Expected calibration error | 3.87 pp | 1.96 pp |
+| Brier score | 0.10937 | 0.10777 |
+| Log loss | 0.36922 | 0.36489 |
+
+The observed hit rate was 87.14%. The adjustment moved the average prediction from too low to slightly too high. I measured calibration error in percentage points by grouping predictions into ten equal-width bins and weighting each absolute gap by its flight count.
+
+I resampled October dates 5,000 times, pairing both predictions for each flight. The 95% percentile interval for the reduction in Brier score was -0.00091 to 0.00410. It includes zero, so the apparent gain may depend on which days I sampled. This interval assumes independent dates and describes the score difference across days, not the uncertainty of an individual prediction.
+
+The script saves both the frozen model and adjustment in `data/calibrated.json`. I use `reports/calibration.json` for overall metrics and `reports/reliability.csv` for the individual bins.
