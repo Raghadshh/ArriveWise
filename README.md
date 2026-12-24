@@ -158,3 +158,8 @@ I first score arrival within 30 minutes of schedule. The displayed terms show si
 - For a longer buffer, I add the estimated share of misses that would recover by the later deadline. Cancellations never recover.
 
 I use January through August 2025 route records from the same six-hour departure window, pooling all windows when either outcome has fewer than 30 observations. This assumes the timing of delays within each outcome group transfers across carriers and dates. The custom deadline estimates still need independent validation. They exclude live weather, current disruptions, baggage collection and travel beyond the gate.
+## Interactive demo
+
+I built a static version of the DFW to DEN comparison tool in [docs/index.html](docs/index.html). Open the file directly in a browser. The demo runs offline and accepts same-day flights and deadlines only. Change the minimum from 90% to 97% to see the example switch from United to American.
+
+I export the relevant model coefficients and grouped delay counts with `python export_web.py` after running inference and calibration. The browser uses the files in `docs/` only. The optional Node.js integration test checks the browser scoring function against Python when the local model and route extract are available.

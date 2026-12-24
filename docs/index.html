@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ArriveWise · Dallas to Denver</title><link rel="stylesheet" href="style.css"></head>
+<body><header><strong><span>✈︎</span> ArriveWise</strong><button id="method">How it works ↗</button></header>
+<main>
+<section class="hero">
+<svg viewBox="0 0 600 260" aria-hidden="true">
+<circle cx="417" cy="116" r="73" fill="#ffca64"/>
+<path fill="#91c8be" d="M0 260L175 143 225 167 322 80 453 193 559 90 600 111V260"/>
+<path fill="#468e8b" d="M78 260L210 170 270 189 394 68 524 177 600 130V260"/>
+<path fill="#fff8e7" d="M329 131L394 68 465 128 407 101 419 122 382 95 364 121 365 108Z"/>
+<path fill="#195e63" d="M120 260L285 200 348 212 478 137 556 166 600 119V260"/>
+<path fill="#0a4248" d="M222 260L395 222 445 227 600 177V260"/>
+<path d="M15 180 Q116 23 277 52" fill="none" stroke="#145c5c" stroke-width="2" stroke-dasharray="5 7"/>
+<text x="274" y="64" font-size="48" fill="#11464a" transform="rotate(12 274 64)">✈︎</text></svg>
+<div><small>DFW &nbsp; → &nbsp; DEN &nbsp; / &nbsp; NONSTOP</small><h1>Dallas to Denver</h1>
+<p>Find the lowest fare for a same-day arrival deadline.</p></div></section>
+<form id="prefs">
+<label>Travel date<input id="day" type="date" required value="2027-03-12"></label>
+<label>Arrive by · Denver<input id="by" type="time" required value="15:00"></label>
+<label>Earliest · Dallas<input id="early" type="time" required value="00:00"></label>
+<label>Max fare ($)<input id="budget" type="number" required min="0" step=".01" value="250"></label>
+<label>Min. chance <output id="percent"></output><input id="chance" type="range" min="0" max="100" value="90"></label>
+</form>
+<section class="heading"><h2>Flight comparison</h2><button id="add">+ Add flight</button></section>
+<div id="notice" role="status"></div><section id="list"></section>
+<footer><button id="reset">Reset examples</button> Sample fares and schedules are fictional. Estimates use 2025 flight records.</footer>
+</main>
+<dialog id="editor"><form id="flight"><h2 id="title">Add flight</h2>
+<label>Reporting airline<select id="carrier"></select></label>
+<label>Departure · Dallas<input type="time" id="dep" required></label>
+<label>Arrival · Denver<input type="time" id="arr" required></label>
+<label>Fare ($)<input type="number" id="fare" min="0" step=".01" required></label>
+<p>Use same-day nonstop flights and local airport times.</p>
+<button type="button" id="cancel">Cancel</button> <button class="primary">Save flight</button></form></dialog>
+<dialog id="about"><h2>How it works</h2>
+<p>Enter same-day nonstop options. The lowest fare meeting every preference wins. A tie goes to the higher estimated chance of reaching the Denver gate by your deadline.</p>
+<p>The model uses scheduled hours, weekday, carrier and route. It was trained on January–August 2025 US flights and calibrated on September records for arrival within 30 minutes of schedule.</p>
+<p>For tighter deadlines we count how often historical successes also met the shorter cutoff. For later deadlines we estimate how often misses recovered. Cancellations stay misses. The adjustment uses Dallas–Denver flights in the same six-hour departure window, pooling windows for small samples.</p>
+<p>Custom deadlines are experimental. These estimates exclude live disruptions, baggage claim and onward travel. Inputs stay in this browser session.</p>
+<button class="primary" id="close">Got it</button></dialog>
+<script src="data.js"></script><script src="score.js"></script><script src="app.js"></script></body></html>
+
