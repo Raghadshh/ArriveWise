@@ -9,14 +9,14 @@ import numpy as np
 from models import NAMES, ROOT, inputs, metrics, sigmoid
 
 
-def scores(model, month):
+def scores(model, month, split="validation"):
     terms = [model["terms"].get(key, {}) for key in NAMES]
-    with (ROOT / "validation" / f"2025-{month:02}.csv").open(newline="") as file:
+    with (ROOT / split / f"2025-{month:02}.csv").open(newline="") as file:
         reader = csv.reader(file)
         next(reader)
         for row in reader:
             if not row[0].startswith(f"2025-{month:02}-"):
-                raise ValueError("Unexpected date in validation data")
+                raise ValueError("Unexpected flight date")
             z = model["intercept"] + sum(
                 table.get(str(value), 0) for table, value in zip(terms, inputs(row))
             )

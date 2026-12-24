@@ -2,7 +2,37 @@
 
 How late can I leave Dallas and still make it to Denver by 3 PM?
 
-I'm building ArriveWise to compare nonstop flights against a traveler's arrival deadline. A flight scheduled for 2:50 PM can arrive 12 minutes late and miss that deadline. A flight scheduled for noon can arrive an hour late and still work.
+I built ArriveWise to compare nonstop flights against a traveler's arrival deadline. A flight scheduled for 2:50 PM can arrive 12 minutes late and miss that deadline. A flight scheduled for noon can arrive an hour late and still work.
+
+**[Research report](RESEARCH.md) · [Evaluation results](results.json) · [Demo files](docs/)**
+
+### Try the demo
+
+Download the repository and open `docs/index.html` in a browser. No installation is needed for the demo. Change the minimum from 90% to 97% to see how a tighter requirement changes the lowest qualifying fare. The demo supports same-day DFW to DEN flights and uses fictional sample fares.
+
+### What I found
+
+Across 1,152,854 November and December flights, the original model reduced Brier score by 3.36% relative to the training hit rate. September calibration improved October scores but overestimated year-end US reliability by 6.68 percentage points. On 948 Dallas–Denver flights, the demo beat a route-specific constant at all six tested buffers.
+
+![Observed and predicted flight reliability in November and December 2025](results.png)
+
+### Reproduce the analysis
+
+I used Python 3.14. From the project root, run the commands below. The first run downloads 12 national BTS archives. Raw data and fitted models stay local.
+
+```sh
+python -m pip install -r requirements.txt
+python baseline.py
+python analysis.py
+python inference.py
+python features.py
+python models.py
+python calibration.py
+python recommend.py
+python export_web.py
+python evaluate.py
+python plot_results.py
+```
 
 ## Measuring a successful arrival
 
@@ -11,9 +41,7 @@ I use gate arrival at the intended airport as the endpoint. The time available b
 - Early arrivals have negative delays. They can meet a deadline even when the scheduled arrival falls after it.
 - Cancellations count as missed deadlines.
 - For diversions, I use the final arrival delay if the flight reaches its intended destination. A confirmed failure to reach it counts as a miss.
-- Missing outcomes stay unknown. I'll report their count separately when calculating historical rates.
-
-The first version defines and tests these outcomes using synthetic examples. The next step is to calculate historical rates for DFW to DEN using [Bureau of Transportation Statistics flight records](https://www.transtats.bts.gov/). I plan to compare those rates with model predictions on later months.
+- Missing outcomes stay unknown. I report their count separately when calculating historical rates.
 
 ## Running the tests
 
@@ -50,7 +78,7 @@ I found 477 DFW to DEN flight records, all with known outcomes. Each row below u
 | 90 min | 423 | 54 | 88.7% |
 | 120 min | 431 | 46 | 90.4% |
 
-The first 15 minutes covered 70 additional flights. Extending the buffer from 90 to 120 minutes covered eight more. Two hours was the only buffer I tested that reached 90% in January. I still need to check whether that holds across other months.
+The first 15 minutes covered 70 additional flights. Extending the buffer from 90 to 120 minutes covered eight more. Two hours was the only buffer I tested that reached 90% in January.
 
 ## Comparing departure times and airlines
 
@@ -114,7 +142,7 @@ I trained two regularized logistic regression models on 4,680,482 January throug
 
 I implemented the estimator in NumPy using five passes of damped block Newton updates with an L2 penalty of 20. The additive model uses origin, destination, carrier, weekday, scheduled local departure and arrival hours, and 250-mile distance bands. I omitted the redundant weekend indicator and month categories unseen during training. Categories absent from training contribute zero to the log odds.
 
-Adding route, carrier by departure hour, and origin by departure hour reduced the Brier score by 3.2% relative to the constant benchmark. The improvement over the additive model was small. The observed hit rate rose from 83.3% in training to 88.1% in validation, so I plan to check calibration before displaying predictions. November and December remain reserved for final evaluation.
+Adding route, carrier by departure hour, and origin by departure hour reduced the Brier score by 3.2% relative to the constant benchmark. The improvement over the additive model was small. The observed hit rate rose from 83.3% in training to 88.1% in validation. I evaluated both versions on November and December.
 
 After building the features, run the following commands from the project root.
 
@@ -157,7 +185,7 @@ I first score arrival within 30 minutes of schedule. The displayed terms show si
 - For a shorter buffer, I multiply the model probability by the fraction of historical 30-minute hits that also met the tighter cutoff.
 - For a longer buffer, I add the estimated share of misses that would recover by the later deadline. Cancellations never recover.
 
-I use January through August 2025 route records from the same six-hour departure window, pooling all windows when either outcome has fewer than 30 observations. This assumes the timing of delays within each outcome group transfers across carriers and dates. The custom deadline estimates still need independent validation. They exclude live weather, current disruptions, baggage collection and travel beyond the gate.
+I use January through August 2025 route records from the same six-hour departure window, pooling all windows when either outcome has fewer than 30 observations. This assumes the timing of delays within each outcome group transfers across carriers and dates. I evaluated six buffers on 948 later flights. Other routes and years remain untested. They exclude live weather, current disruptions, baggage collection and travel beyond the gate.
 ## Interactive demo
 
 I built a static version of the DFW to DEN comparison tool in [docs/index.html](docs/index.html). Open the file directly in a browser. The demo runs offline and accepts same-day flights and deadlines only. Change the minimum from 90% to 97% to see the example switch from United to American.
