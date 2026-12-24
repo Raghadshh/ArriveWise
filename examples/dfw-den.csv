@@ -1,0 +1,4 @@
+option,carrier,departure,arrival,price
+Morning AA,AA,2027-03-12T08:00,2027-03-12T09:15,219
+Midday UA,UA,2027-03-12T12:00,2027-03-12T13:15,179
+Afternoon F9,F9,2027-03-12T13:30,2027-03-12T14:45,119

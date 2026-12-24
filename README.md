@@ -141,3 +141,20 @@ The observed hit rate was 87.14%. The adjustment moved the average prediction fr
 I resampled October dates 5,000 times, pairing both predictions for each flight. The 95% percentile interval for the reduction in Brier score was -0.00091 to 0.00410. It includes zero, so the apparent gain may depend on which days I sampled. This interval assumes independent dates and describes the score difference across days, not the uncertainty of an individual prediction.
 
 The script saves both the frozen model and adjustment in `data/calibrated.json`. I use `reports/calibration.json` for overall metrics and `reports/reliability.csv` for the individual bins.
+
+## Comparing flights against a personal deadline
+
+I built the first recommendation workflow for nonstop DFW to DEN flights. After running the inference and calibration scripts, try the fictional schedules and fares in `examples/dfw-den.csv`.
+
+```sh
+python recommend.py --deadline 2027-03-12T15:00 --budget 250 --minimum 0.90
+```
+
+To compare other options, pass `--options` with a CSV in the same format. Use local departure dates and times in Dallas and local arrivals and deadlines in Denver. The optional `--earliest` cutoff uses Dallas time. I rank qualifying options by price and break ties by estimated probability. If none qualify, I leave the recommendation empty.
+
+I first score arrival within 30 minutes of schedule. The displayed terms show signed contributions to that prediction in log odds. They describe model associations, not causal effects. For the personal deadline, I calculate the minutes between scheduled arrival and the requested gate deadline.
+
+- For a shorter buffer, I multiply the model probability by the fraction of historical 30-minute hits that also met the tighter cutoff.
+- For a longer buffer, I add the estimated share of misses that would recover by the later deadline. Cancellations never recover.
+
+I use January through August 2025 route records from the same six-hour departure window, pooling all windows when either outcome has fewer than 30 observations. This assumes the timing of delays within each outcome group transfers across carriers and dates. The custom deadline estimates still need independent validation. They exclude live weather, current disruptions, baggage collection and travel beyond the gate.
